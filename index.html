@@ -1,1 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silvester Wichteln 2026</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ background:radial-gradient(ellipse at top,#35270e,#090909 65%);
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+main{max-width:480px;margin:auto;padding:45px 20px}
+h1{font-size:38px;color:#eac66d;margin:15px 0}
+.year{letter-spacing:8px;color:#eac66d}
+.subtitle{color:#aaa;line-height:1.6}
+.panel{
+ background:#ffffff08;
+ border:1px solid #c9a34b55;
+ border-radius:24px;
+ padding:25px;
+ margin-top:25px;
+}
+.countdown{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ margin-top:20px;
+}
+.time{flex:1}
+.time strong{
+ display:block;
+ color:#f5d580;
+ font-size:29px;
+}
+.time small{color:#aaa;font-size:11px}
+input,button{
+ width:100%;
+ padding:16px;
+ border-radius:12px;
+ font-size:16px;
+ margin-top:12px;
+}
+input{
+ background:#171717;
+ color:white;
+ border:1px solid #555;
+}
+button{
+ background:linear-gradient(135deg,#ffe5a0,#b68b35);
+ border:0;
+ color:#171007;
+ font-weight:bold;
+ cursor:pointer;
+}
+.gift{font-size:65px}
+.budget{font-size:35px;color:#eac66d}
+.note{font-size:12px;color:#aaa;line-height:1.5}
+footer{color:#777;font-size:12px;margin-top:30px}
+canvas{
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:-1;
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<main>
+<div class="year">31.12.2026</div>
+<div class="gift">🎁</div>
+<h1>Silvester Wichteln</h1>
+<p class="subtitle">
+Ein Abend. Eine Überraschung.<br>
+Gemeinsam ins neue Jahr!
+</p>
 
+<div class="panel">
+Bis Silvester
+<div class="countdown">
+<div class="time"><strong id="d">00</strong><small>TAGE</small></div>
+<div class="time"><strong id="h">00</strong><small>STUNDEN</small></div>
+<div class="time"><strong id="m">00</strong><small>MINUTEN</small></div>
+<div class="time"><strong id="s">00</strong><small>SEKUNDEN</small></div>
+</div>
+</div>
+
+<div class="panel">
+Geschenkbudget
+<div class="budget">10 €</div>
+<small>Maximal pro Person</small>
+</div>
+
+<div class="panel">
+<h2>Mach mit!</h2>
+<p class="subtitle">
+Ziehe deinen geheimen Wichtel.
+</p>
+<input id="name" placeholder="Dein Vorname" maxlength="40">
+<button onclick="join()">Teilnehmen</button>
+<button onclick="draw()">🎁 Wichtel ziehen</button>
+<p id="message" aria-live="polite"></p>
+<p class="note">
+Testversion – die gemeinsame Anmeldung
+und Auslosung werden noch eingerichtet.
+</p>
+</div>
+
+<footer>
+SILVESTER 2026 · FAMILY & FRIENDS
+</footer>
+</main>
+
+<script>
+function countdown(){
+ const t=Math.max(0,
+ new Date('2026-12-31T00:00:00+01:00')-Date.now());
+ const values=[
+ Math.floor(t/86400000),
+ Math.floor(t/3600000)%24,
+ Math.floor(t/60000)%60,
+ Math.floor(t/1000)%60
+ ];
+ ['d','h','m','s'].forEach((id,i)=>{
+ document.getElementById(id).textContent=
+ String(values[i]).padStart(2,'0');
+ });
+}
+countdown();
+setInterval(countdown,1000);
+
+function join(){
+ const name=document.getElementById('name').value.trim();
+ document.getElementById('message').textContent=
+ name ? 'Hallo '+name+'! Die Anmeldung ist noch nicht freigeschaltet.'
+ : 'Bitte gib deinen Namen ein.';
+}
+function draw(){
+ document.getElementById('message').textContent=
+ 'Die geheime Auslosung wird noch eingerichtet.';
+}
+
+const c=document.getElementById('stars');
+const ctx=c.getContext('2d');
+function resize(){
+ c.width=innerWidth;
+ c.height=innerHeight;
+}
+resize();
+addEventListener('resize',resize);
+const stars=Array.from({length:80},()=>({
+ x:Math.random(),y:Math.random(),
+ r:Math.random()*2+0.5,
+ speed:Math.random()*0.001+0.0002
+}));
+function animate(){
+ ctx.clearRect(0,0,c.width,c.height);
+ ctx.fillStyle='#d9b45c';
+ stars.forEach(p=>{
+ p.y+=p.speed;
+ if(p.y>1)p.y=0;
+ ctx.beginPath();
+ ctx.arc(p.x*c.width,p.y*c.height,p.r,0,Math.PI*2);
+ ctx.fill();
+ });
+ requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
